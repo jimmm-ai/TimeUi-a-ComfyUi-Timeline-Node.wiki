@@ -1,13 +1,26 @@
 ## 02 JULY 2024: BuildLog #3
-The frontend Javascript refactor took effect, switching from a class extending `LiteGraph.LGraphNode` to using the `app.registerExtension({...})` interface for adding custom HTML to the node.
 
 ### Updates
+The frontend Javascript refactor took effect, switching from a class extending `LiteGraph.LGraphNode` to using the `app.registerExtension({...})` interface for adding custom HTML to the node.
+
+### Changes Made and Steps Completed
 1. **app.registerExtension**
    - Implemented `app.registerExtension({...})` for adding custom html to the node.  This is a switch from using `addDOMWidget({...})` to add HTML to the node.
 2. **NodeManager**
    - Implemented the `NodeManager` class as an alias to the instanced node context `this` inside the hijacked `nodeType.prototype.onNodeCreated() {...}` function to abstract complex widget and HTML operations away from the `node` object passed to `app.registerExtension({...})`.  This also ensures the necessary instanced node context `this` is passed consistently to all functions that require it instead of passing it to multiple functions inside the `nodeType.prototype.onNodeCreated() {...}` function, reducing context errors.
    - Separated related function definitions into their own files to reduce clutter in the `NodeManager` file and create an organized structure for the Javascript code going forward.
    - Previous `node` functions relied on the context of `this` from inside the class `class TimelineUI extends LiteGraph.LGraphNode` so functions had to be refactored to take the new node context `this` from the `nodeType.prototype.onNodeCreated() {...}` function.  The two contexts did not have the same functions and behaviors as one another, prompting the move away from `addDOMWidget({...})` and towards adding the `timelineWidget` created in `NodeManager.addTimelineWidget() {...}` to the node as a custom widget.  This was inspired by the ComfyUI custom node docs [here](https://github.com/chrisgoringe/Comfy-Custom-Node-How-To/wiki) and by `addDOMWidget({...})`'s own implementation, as it's just a wrapper to add a fancy custom widget to the node.
+
+### Needs and Future Development
+1. **Further Refine Reorder Functionality:**
+   - Continue testing and refining the reordering functionality to ensure it handles all edge cases smoothly.
+2. **Adding and Removing Rows**
+   - Adding new rows causes the node to resize very slowly, look into resizing and redrawing the node before drawing the new row.
+   - Users can currently delete all of their rows, leaving an empty node and no way to add a new row.  The first row should instead clear all of its data and revert to a default state if it's the only row in the node so users are not stuck with an empty node
+3. **Frontend to Backend**
+   - The change to `app.registerExtension({...})` was necessary to begin development on the api interface between the frontend and the backend.  All data from the images, timeline lengths and scales, and custom widget data needs to be passed to the backend for processing, so development of a data structure to keep all of that information consistent on the frontend and cleanly pass it to the backend on execute needs to be developed and refined.  The api call needs to be developed and integrated on the frontend and the backend.
+   - After the api integration is complete, functionality on the backend will begin development, mimicking the workflow of IPAdapter to transition mask that this node idea was inspired by.
+
  
 ## 07 JUNE 2024 : BuildLog #2
 
