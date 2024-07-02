@@ -1,3 +1,14 @@
+## 02 JULY 2024: BuildLog #3
+The frontend Javascript refactor took effect, switching from a class extending `LiteGraph.LGraphNode` to using the `app.registerExtension({...})` interface for adding custom HTML to the node.
+
+### Updates
+1. **app.registerExtension**
+   - Implemented `app.registerExtension({...})` for adding custom html to the node.  This is a switch from using `addDOMWidget({...})` to add HTML to the node.
+2. **NodeManager**
+   - Implemented the `NodeManager` class as an alias to the instanced node context `this` inside the hijacked `nodeType.prototype.onNodeCreated() {...}` function to abstract complex widget and HTML operations away from the `node` object passed to `app.registerExtension({...})`.  This also ensures the necessary instanced node context `this` is passed consistently to all functions that require it instead of passing it to multiple functions inside the `nodeType.prototype.onNodeCreated() {...}` function, reducing context errors.
+   - Separated related function definitions into their own files to reduce clutter in the `NodeManager` file and create an organized structure for the Javascript code going forward.
+   - Previous `node` functions relied on the context of `this` from inside the class `class TimelineUI extends LiteGraph.LGraphNode` so functions had to be refactored to take the new node context `this` from the `nodeType.prototype.onNodeCreated() {...}` function.  The two contexts did not have the same functions and behaviors as one another, prompting the move away from `addDOMWidget({...})` and towards adding the `timelineWidget` created in `NodeManager.addTimelineWidget() {...}` to the node as a custom widget.  This was inspired by the ComfyUI custom node docs [here](https://github.com/chrisgoringe/Comfy-Custom-Node-How-To/wiki) and by `addDOMWidget({...})`'s own implementation, as it's just a wrapper to add a fancy custom widget to the node.
+ 
 ## 07 JUNE 2024 : BuildLog #2
 
 ### Updates
